@@ -5,8 +5,8 @@
   <link rel="stylesheet" href="../main.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AIでコードレビューと脆弱性検知を統合 - Azenzazzaのサイト</title>
-  <meta name="description" content="AIエージェントがコードレビューや脆弱性検知を自動化する動きが注目され、複数の記事で実例が紹介されている。技術者にとって実務への導入価値が高く、読者の関心を集めるテーマとなる。">
+  <title>AIに任せて作った個人ツールたち - Azenzazzaのサイト</title>
+  <meta name="description" content="AIエージェントの進化により、コード生成やテスト設計、脆弱性検知まで幅広く自動化が進み、開発効率と品質向上が期待されるため。">
   <style>
     body {
       margin: 0;
@@ -185,58 +185,47 @@
       <a href="./normal.html">一般</a>
     </div>
 
-    <p class="news-date">2026年12月06日</p>
-    <h1>AIでコードレビューと脆弱性検知を統合</h1>
+    <p class="news-date">2026年12月07日</p>
+    <h1>AIに任せて作った個人ツールたち</h1>
 
     <article class="news-body">
 <h2>リード文</h2>
-<p>AIエージェントがコードレビューと脆弱性検知を統合し、開発フローとセキュリティ対策を自動化する動きが本格化しています。GitHub Copilot やMistral Vibeといった最新ツールは、プルリクエスト上で依存関係の脆弱性やライセンス問題を指摘しつつ、膨大なコードベースでも高速に解析できると注目されています。本稿では、実際に運用されているAIエージェントの事例をもとに、技術者が直面する課題とその解決策を詳しく見ていきます。</p>
+<p>AIエージェントがコード生成やテスト設計、脆弱性検知までを自動化し、個人開発者の手元に「AIに任せて作った個人ツール」が次々と誕生している。開発効率と品質向上が期待できる本稿では、Zenn に掲載された実例を中心に、AI エージェント活用の現状と今後の展望をまとめる。</p>
 
 <h2>背景</h2>
-<p>近年、フレームワークやパッケージの脆弱性が日々報告される状況は、エンジニアにとって大きな負荷となっています。Zenn に掲載された記事「脆弱性判断AI Agentのおかげで安眠できる」では、過去6年間で CVE（共通脆弱性識別子）の報告数が 4.3 倍に増加したと指摘されています（Red Hat Portal）。しかし、脆弱性の「緊急対応」件数は増えていないとされ、膨大な情報にすべて対応することは実務上不可能です。</p>
-<p>同時に、コードレビューの負担も増大しています。Qiita の「Copilot code review が PR 上で依存関係の脆弱性とライセンスを指摘してくれる」では、AI が依存パッケージの脆弱性やライセンス違反を自動で検出し、従来の Dependabot と比較した際の注意点がまとめられています。さらに、Qiita の「責任から検証へ ― AI 時代のレビューを考える」では、AI がレビューの「責任」から「検証」へと役割をシフトさせ、エンジニアがコードの意図や設計思想に注力できる環境が整いつつあることが述べられています。</p>
-<p>このように、脆弱性情報の爆発的増加とコードレビューのスケール拡大という二重の課題が、AI エージェントによる自動化への期待を高めています。</p>
+<p>AI の登場以降、プロンプトエンジニアリングやガードレール、ループエンジニアリング、ソフトウェアファクトリーといった新語が次々に生まれ、開発現場は「AI 活用」の波に揺れ動いている。特に、コード生成やテスト自動化は従来の手作業に比べて大幅な時間短縮が可能であり、企業だけでなく個人開発者にも注目が集まっている。<strong>脆弱性情報の増加</strong>という別の課題も顕在化しており、Red Hat の調査によれば、過去 6 年で CVE（脆弱性情報）の公開件数は 4.3 倍に達しているという。これに対処できる人手は限られているため、AI が脆弱性判断や対応支援に介入する動きが加速している。</p>
 
 <h2>詳細</h2>
-<h3>AIエージェントによる脆弱性対応の実装例</h3>
-<p>Zenn の事例では、開発者が自作した「脆弱性判断AI Agent」を導入し、毎日公開される脆弱性情報を自動で収集・分類しています。エージェントは、報告された CVE の深刻度や影響範囲を評価し、優先度の高い案件のみを開発チームに通知する仕組みです。この自動化により、開発者は「全件対応」のプレッシャーから解放され、実際に睡眠の質が向上したと報告されています。</p>
+<h3>AI に任せて作った「しょうもない」個人ツール</h3>
+<p>「BABY JOB Advent Calendar 2026」6 日目の記事では、AI に全てを委ねて作成した個人ツールが紹介されている。深い設計や最適化は行わず、<strong>「肩の力を抜いて」</strong>という姿勢で、AI が生成したコードやスクリプトをそのまま利用した例が多数掲載されている。これにより、開発者は「AI がやってくれる」感覚を体感し、ツール開発へのハードルが下がったことが示唆されている。</p>
 
-<h3>コードレビューと脆弱性検知の統合</h3>
-<p>GitHub Copilot のコードレビュー機能は、プルリクエスト（PR）上で依存関係の脆弱性とライセンス違反を自動的に指摘します。Qiita の記事によれば、Copilot は Dependabot が提供する脆弱性情報に加えて、AI がコードコンテキストを解析し、実際に利用されているバージョンと照合することで、誤検知を減らすことが可能です。ただし、AI の判断が必ずしも正確とは限らないため、最終的な判断は人間が行う必要があります。</p>
+<h3>脆弱性判断 AI エージェントによる安眠支援</h3>
+<p>別記事では、PHP の脆弱性に対する不安から生まれた「脆弱性判断 AI エージェント」の実装が報告されている。毎日大量に公開される脆弱性情報を人手で追いきれない現状に対し、AI が自動で CVE を取得し、影響範囲や優先度を評価することで、エンジニアの夜間の不安を軽減する仕組みが構築された。記事は「大量に公開される脆弱性に対して、全てに反応して対応することは不可能」だと指摘し、AI エージェントが「情報の取捨選択と一次評価」を担うことで、実務の負荷が削減できると結論付けている。</p>
 
-<h3>大規模コードベースへの適用例</h3>
-<p>Hacker News に掲載された Mistral Vibe は、「chonky codebases（巨大コードベース）」向けに設計されたコーディングエージェントです。Mistral Vibe は、数百万行規模のリポジトリでも高速に検索・分析でき、コードの構造や依存関係を把握しつつ、脆弱性や潜在的なバグを指摘します。このようなスケーラビリティは、従来の小規模向けツールでは実現が難しかった課題を解決する可能性があります。</p>
+<h3>コーディングエージェントのハーネス自作</h3>
+<p>ナウキャスト CTO の隅田氏は、社内でのコーディングエージェント活用に伴い、テストやデバッグを自動化する「ハーネス」を自作した経験を語っている。AI が生成したコードは均一的で長大になる傾向があるため、個人の思想や主張を反映したテックブログの価値が高まっていると指摘し、同時に「AI 生成物の品質保証」には独自のハーネスが有効であると提案している。</p>
 
-<h3>エージェント開発のベストプラクティス</h3>
-<p>Zenn の「コーディングエージェントのハーネスは自作せよ」では、社内でエージェントを活用する際のハーネス（テスト・デバッグ用の枠組み）作成が推奨されています。記事は、AI が生成する文章やコードが均一化しがちであることに対し、個々の開発者の思想や主張を反映させるための「密度の高い」テックブログ執筆の価値を再評価する姿勢を示しています。ハーネスを自作することで、エージェントの出力をプロジェクト固有の基準に合わせて評価・調整でき、誤検知や過剰警告を抑えることが可能です。</p>
-
-<h3>実装上の注意点</h3>
-<ul>
-<li><strong>誤検知への対応：</strong>AI が提示する脆弱性情報は、必ずしも実際のリスクと一致しないケースがあるため、レビュー担当者が二重チェックを行う体制が必要です。</li>
-<li><strong>依存関係のバージョン管理：</strong>Copilot と Dependabot の違いとして、Copilot はコードの実装箇所まで踏み込んだ解析を行う点が挙げられますが、バージョン固定やポリシー違反の検出は従来ツールと併用する方が安全です。</li>
-<li><strong>スケーラビリティ：</strong>Mistral Vibe のように大規模リポジトリ向けのエージェントは、計算リソースとコストが増大する可能性があるため、導入前にパフォーマンス評価が推奨されます。</li>
-</ul>
+<h3>AI 時代のテスト設計とフロントエンドリプレイス</h3>
+<p>ハコベルの磯貝氏は、Vue.js から React へのフロントエンドリプレイスプロジェクトで、テスト設計に AI を活用した事例を紹介している。プロジェクトは 2024 年に開始され、長期にわたる開発の中で「AI がテストケースの網羅性を評価し、抜け漏れを自動で指摘」するフローを構築した。しかし、実践の過程で「AI の提案が必ずしも最適とは限らない」点や、テストコードの可読性確保が課題となったと報告されている。</p>
 
 <h2>影響・展望</h2>
-<p>AIエージェントがコードレビューと脆弱性検知を統合することで、開発チームは「脆弱性の検知」から「修正の実装」へと迅速にシフトできるようになります。Zenn の実例が示すように、AI が情報過多の中から優先度を自動で抽出すれば、開発者は本来の開発業務に集中でき、結果としてプロダクトの品質向上とリリースサイクルの短縮が期待されます。</p>
-<p>今後は、AI の判断精度向上と人間による検証プロセスの最適化が鍵となります。Mistral Vibe のような大規模対応エージェントが普及すれば、レガシーシステムやマイクロサービス群のセキュリティ管理も自動化の恩恵を受けやすくなるでしょう。また、ハーネス自作の文化が根付けば、組織固有のポリシーや開発スタイルに合わせたカスタマイズが進み、AI ツールの汎用性と信頼性が同時に高まるとみられます。</p>
+<p>AI エージェントは、コード生成・テスト設計・脆弱性判断という三大領域で自動化を実現しつつある。個人開発者が「AI に任せて作ったツール」を手軽に導入できる環境が整うことで、開発の入口が低くなり、イノベーションの速度が加速する可能性がある。一方で、AI が生成するコードの品質保証や、テスト設計における人間の判断とのバランスは依然として課題であり、ハーネスやガードレールといった補完的仕組みの重要性が高まるとみられる。脆弱性情報の増加傾向が続く限り、AI エージェントによる一次評価は「人手不足」の緩和策として定着する可能性がある。</p>
 
 <h2>まとめ</h2>
-<p>AIエージェントは、コードレビューと脆弱性検知を一体化することで、開発とセキュリティの両輪を自動化し、エンジニアの負担を大幅に軽減します。実装例としては、脆弱性判断AI Agent、Copilot code review、Mistral Vibe が挙げられ、各ツールは「情報の優先度付け」「依存関係の深層解析」「大規模コードベースへの対応」といった特徴を持ちます。今後は、誤検知への二重チェックやハーネスによるカスタマイズが重要となり、AI と人間が協働する新たなレビュー文化が形成されることが期待されます。</p>
+<p>AI エージェントは、コード生成からテスト設計、脆弱性判断まで幅広く自動化を進め、個人開発者でも手軽に高度なツールを作成できる時代を迎えている。実例として「しょうもない個人ツール」や「脆弱性判断エージェント」「自作ハーネス」などが紹介され、開発効率と品質向上への期待が高まっている。今後は AI の提案を人間が適切に評価・補完する仕組みが鍵となり、業界全体での標準化やベストプラクティスの蓄積が求められるだろう。</p>
 
-<!-- 参考URL -->
+<h2>参考リンク</h2>
 <ul>
-<li>https://zenn.dev/wwwave/articles/9ceb0469e24c1e</li>
-<li>https://zenn.dev/finatext/articles/5f8e8dc8a4bc41</li>
-<li>https://qiita.com/shahin0809/items/d1a3fba8476a46d1d013?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items</li>
-<li>https://qiita.com/pyto86pri/items/6b4bf4589d302aa90c11?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items</li>
-<li>https://mistral.ai/products/vibe/</li>
+<li><a href="https://zenn.dev/babyjob/articles/introduction-to-personal-tools">AIに任せて作った個人ツールたち</a></li>
+<li><a href="https://zenn.dev/wwwave/articles/9ceb0469e24c1e">脆弱性判断AI Agentのおかげで安眠できる</a></li>
+<li><a href="https://zenn.dev/finatext/articles/5f8e8dc8a4bc41">コーディングエージェントのハーネスは自作せよ（このように）</a></li>
+<li><a href="https://zenn.dev/hacobell_dev/articles/frontend-replace-ai-test-design">フロントエンドリプレイスのつまずきから考える、AI時代のテスト設計</a></li>
 </ul>
     </article>
 
     <section class="news-sources">
       <h2>出典</h2>
-      <ul><li><a href="https://zenn.dev/wwwave/articles/9ceb0469e24c1e" target="_blank" rel="noopener">脆弱性判断AI Agentのおかげで安眠できる</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/finatext/articles/5f8e8dc8a4bc41" target="_blank" rel="noopener">コーディングエージェントのハーネスは自作せよ（このように）</a><span class="src-name">(Zenn)</span></li><li><a href="https://qiita.com/shahin0809/items/d1a3fba8476a46d1d013?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">Copilot code review が PR 上で依存関係の脆弱性とライセンスを指摘してくれる：Dependabot との違いと注意点</a><span class="src-name">(Qiita)</span></li><li><a href="https://qiita.com/pyto86pri/items/6b4bf4589d302aa90c11?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">責任から検証へ ― AI 時代のレビューを考える</a><span class="src-name">(Qiita)</span></li><li><a href="https://mistral.ai/products/vibe/" target="_blank" rel="noopener">Mistral Vibe: The coding agent for chonky codebases</a><span class="src-name">(Hacker News)</span></li></ul>
+      <ul><li><a href="https://zenn.dev/babyjob/articles/introduction-to-personal-tools" target="_blank" rel="noopener">AIに任せて作った個人ツールたち</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/wwwave/articles/9ceb0469e24c1e" target="_blank" rel="noopener">脆弱性判断AI Agentのおかげで安眠できる</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/finatext/articles/5f8e8dc8a4bc41" target="_blank" rel="noopener">コーディングエージェントのハーネスは自作せよ（このように）</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/hacobell_dev/articles/frontend-replace-ai-test-design" target="_blank" rel="noopener">フロントエンドリプレイスのつまずきから考える、AI時代のテスト設計</a><span class="src-name">(Zenn)</span></li></ul>
     </section>
   </main>
 
