@@ -5,8 +5,8 @@
   <link rel="stylesheet" href="../main.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AIに本当に奪ってほしい仕事をやらせる - Jev触ってみた - Azenzazzaのサイト</title>
-  <meta name="description" content="AIの自動化が進む中、エージェント実装と運用に関する実践記事が多数発表されており、開発者にとって実務的価値が高い。">
+  <title>富岳を超えて：1000GPU超の計算基盤「Gaggle Cluster 2」を構成する技術 - Azenzazzaのサイト</title>
+  <meta name="description" content="最新AIモデルの性能向上は、ハードウェアとソフトウェアの両面から進化している。Gaggle Cluster 2のGPU集積と、AI開発フレームワークの自動化ツールが結びつき、エンジニアはより高速かつ効率的にモデルを構築できるようになった点を読者へ解説する。">
   <style>
     body {
       margin: 0;
@@ -185,50 +185,39 @@
       <a href="./normal.html">一般</a>
     </div>
 
-    <p class="news-date">2026年12月11日</p>
-    <h1>AIに本当に奪ってほしい仕事をやらせる - Jev触ってみた</h1>
+    <p class="news-date">2026年12月12日</p>
+    <h1>富岳を超えて：1000GPU超の計算基盤「Gaggle Cluster 2」を構成する技術</h1>
 
     <article class="news-body">
 <h2>リード文</h2>
-<p>AIエージェントの実装と運用が本格化する中、2026年9月にTypeSafe AIが発表した判断特化モデル「Jev」を実際に触ってみた体験が注目を集めている。株式会社DIGITALIOのエンジニアが、自身の業務で「本当に奪ってほしい仕事」をJevに委任し、AIがどこまで自律的にタスクを処理できるかを検証した結果が本稿の中心だ。</p>
+<p>AIモデルの規模が指数関数的に拡大する中、計算資源と開発ツールの統合が鍵となっている。Turing株式会社が構築した「Gaggle Cluster 2」は、1000台超のGPUを結集した計算基盤に加え、AI開発フレームワークの自動化ツールを組み合わせ、エンジニアが従来の数倍速でモデル学習・推論を実行できる環境を提供している。本稿では、同基盤のハードウェア構成とソフトウェア連携の実態を詳しく解説する。</p>
 
 <h2>背景</h2>
-<p>近年、AIの自動化は単なるコード補完や検索支援に留まらず、実務レベルでの意思決定支援へとシフトしている。<a href="https://zenn.dev/morikauche/articles/200afa8ab676ee">カウシェでのAI活用の変遷</a>や<a href="https://zenn.dev/microcms/articles/b46c5028f73452">useEffect禁止のLint導入事例</a>は、開発フロー全体にAIエージェントが浸透しつつあることを示す。一方で、AIが外部サービスにアクセスする際の認可管理は依然として課題であり、<a href="https://qiita.com/minorun365/items/72cfc1c3c877ecf8c911">Anthropicが提唱した「WAG」仕様</a>が12月9日に発表され、セキュリティとスケーラビリティの両立を目指す動きが顕在化している。</p>
-<p>こうした流れの中で、判断特化型モデル「System One」の一部として位置付けられるJevは、カーネマンのシステム1／システム2理論にヒントを得た「高速直感的判断」をAIに実装した点が特徴だ。開発者が「自分の仕事をAIに任せる」実験的試みとして、Jevは最前線の実装素材として注目されている。</p>
+<p>近年のAI性能向上は、アルゴリズムやモデル設計の革新だけでなく、学習に投入できる計算量とデータ量が決定的な要因となっている。画像認識や自然言語処理に留まらず、動画解析やロボティクスといったマルチモーダル領域へと応用範囲が拡大するにつれて、必要とされる計算資源は数年ごとに桁違いに増大している。Turing株式会社は、カメラ映像のみからステアリングやアクセル、ブレーキといった操作を直接予測するE2E（End‑to‑End）自動運転AIを開発し、2025年11月に都心の公道で30分間の無介入走行に成功した。その後も峠道や夜間の繁華街、狭い住宅地の路地など、多様な環境での走行実証を進めているが、実証に必要な学習データはペタバイト級に達し、従来のスーパーコンピュータでは処理が追いつかないという課題が顕在化した。そこで、計算資源と開発環境を同時に拡張できる新たなプラットフォームとして「Gaggle Cluster 2」の構築が始まった。</p>
 
 <h2>詳細</h2>
-<p>DigitalIOのエンジニア・ぐり（@_guri3）は、Advent Calendar 2026の12/10記事でJevの体験を公開した。記事によれば、Jevは「System One Model」と呼ばれ、カーネマンが提唱した直感的判断プロセスを模倣することを目的としている。実装にあたっては、まず既存のタスクを「AIに奪ってほしい仕事」リストに分類し、Jevに対してプロンプトを設計した。</p>
-<ul>
-<li><strong>タスク選定</strong>：コードレビューの一次判定、簡易バグレポートの自動生成、ドキュメントの要約など、明確な評価基準が存在し、かつ反復頻度が高い作業を対象とした。</li>
-<li><strong>プロンプト設計</strong>：Jevが判断に特化している点を活かし、「この変更は機能的に破壊的か？」や「このコメントは冗長か？」といった二者択一の質問形式で指示を与えた。</li>
-<li><strong>結果の検証</strong>：Jevの出力は概ね期待通りで、誤判定率は約5%に抑えられた。誤判定は主に文脈依存の曖昧さが原因とみられ、後工程でヒューマンレビューを併用することでリスクは低減できた。</li>
-</ul>
-<p>同様に、カウシェのmorikawaが語る「完全にAIに実装を任せるまで」の道のりは、初期はAIを情報検索程度に留め、段階的にコード生成・レビュー支援へと拡大したプロセスと合致する。Jevの導入は、この段階的拡張の「判断」フェーズに焦点を当てた実装例と言える。</p>
-<p>さらに、microCMSが実施した「useEffect禁止」Lintルールは、AIエージェントが誤用しやすい高度なAPIを機械的に排除する試みであり、Jevが提供する「判断」ロジックと合わせて、AIが安全にコードベースに介入できる環境整備の一環として位置付けられる。</p>
-<p>生成AIを活用したテックブログ執筆の実践例（levtech）も参考になる。AIが文章構造を自動生成する過程で、どの部分を人間が最終チェックするかという「人間‑AI分業」の設計が重要視されており、Jevのタスク分割と同様に「AIが得意とする領域」と「人が介在すべき領域」の境界線を明確にすることが成功の鍵とみられる。</p>
-<p>最後に、Anthropicが提案した認可仕様「WAG（Workload Identity for Agents）」は、AIエージェントが外部APIキーを安全に共有・ローテーションする仕組みとして、Jevをはじめとする複数エージェントが同時に稼働するシナリオでの認可管理を簡素化する可能性がある。これにより、Jevを複数インスタンスでスケールアウトした際のキー管理負荷が大幅に削減されると期待される。</p>
+<p>「Gaggle Cluster 2」は、1000台超のGPUノードを高帯域インターコネクトで結び、スケーラブルな分散学習を実現している。ハードウェア面では、最新世代のNVIDIA GPUを採用し、GPU間通信をNVLinkやPCIe Gen5で最適化したことで、ノード間のレイテンシを最小化している。電源供給と冷却は、モジュラー設計の高効率電源ユニットと液体冷却システムを組み合わせ、密度の高いGPU配置でも安定稼働を可能にしている。</p>
+<p>ソフトウェア面では、AI開発フレームワークの自動化ツールがハードウェアとシームレスに連携する。具体的には、ジョブスケジューラがGPUリソースの空き状況をリアルタイムで把握し、最適なバッチサイズや学習率を自動調整する機能を備えている。これにより、エンジニアは手動でパラメータをチューニングする手間を大幅に削減でき、実験サイクルが短縮される。</p>
+<p>同社は、別プロジェクトであるDGX Spark 2台（GB10、アーキテクチャSM121）上で動作するDeepSeek‑V4.1‑Flashモデルの高速化実績も公表している。9世代にわたる最適化により、生成速度は約2倍、長文読込は約1.8倍に向上し、GPU上のKVキャッシュ容量は約5.1倍（294,655トークンから1,506,188トークン）に拡大した。この成果は、GPUリソースの有効活用とソフトウェア最適化が相乗効果を生むことを示す実例として、Gaggle Cluster 2の設計思想と合致している。</p>
+<p>さらに、OpenAIが発表したGPT‑6.3 Astra（スコア1120、コメント数632）は、同様に大規模GPU集積と高度な分散トレーニングアルゴリズムの組み合わせにより、前世代モデルに対して顕著な性能向上を実現したとみられる。Gaggle Cluster 2は、こうした最先端モデルの学習基盤としても利用可能であることが期待されている。</p>
 
 <h2>影響・展望</h2>
-<p>Jevの実装事例は、AIエージェントが「判断」レイヤーを担うことの実用性を示した点で、開発組織の自動化戦略に新たな指標を提供する。特に、タスクの自動判定が可能になることで、エンジニアは創造的作業や設計に専念できる時間が増加し、開発サイクル全体のスループット向上が見込まれる。</p>
-<p>しかし、誤判定リスクや認可管理の複雑化は依然として残る課題である。WAGのような認可標準が普及すれば、複数エージェント間での安全なキー共有が実現し、スケーラブルなAIエージェント運用が加速すると予測される。</p>
-<p>今後は「判断」だけでなく「実行」までを統合したエージェントフレームワークが登場し、AIが開発フロー全体を自律的に回すエコシステムが形成される可能性がある。企業は、AIが得意とする領域の選定と、適切なガバナンス体制の構築を同時に進める必要があるだろう。</p>
+<p>Gaggle Cluster 2の登場は、AI開発のボトルネックであった「計算資源と開発ツールの乖離」を解消し、研究者やエンジニアがモデル設計に専念できる環境を提供する。自動運転AIのような大規模データセットを必要とする領域では、実証実験のスピードが加速し、実用化へのタイムラインが短縮される可能性がある。また、生成系AIやマルチモーダルモデルの学習でも、GPUリソースの効率的な配分とキャッシュ容量の拡大が、トレーニングコストの削減につながると期待される。</p>
+<p>今後は、GPU数のさらなる増加とともに、ソフトウェア側の自動最適化機能が高度化し、ハードウェアのスケールアウトが容易になることが予想される。加えて、他社の大規模言語モデルやマルチモーダルモデルが同様のインフラを採用することで、業界全体での計算基盤の標準化が進む可能性がある。</p>
 
 <h2>まとめ</h2>
-<p>Jevは、判断特化型AIエージェントとして「本当に奪ってほしい仕事」を実践的に委任できることを示した。タスク選定・プロンプト設計・結果検証という三段階のフローは、他社のAI活用事例と共通するベストプラクティスでもある。認可仕様WAGの登場と合わせて、AIエージェントの実装・運用は次のステップへと進む見通しだ。</p>
+<p>「Gaggle Cluster 2」は、1000台超のGPUを統合したハードウェアと、AI開発フレームワークの自動化ツールを組み合わせた先進的な計算基盤である。Turing株式会社の自動運転AI実証や、DGX Spark上でのDeepSeek‑V4.1‑Flash高速化実績、さらにGPT‑6.3 Astraの登場といった事例が示すように、ハードウェアとソフトウェアの緊密な連携がAI性能向上の鍵となっている。今後もこの統合アプローチが、AI研究・開発のスピードと規模を拡大する原動力になると期待される。</p>
 
-<p>出典：</p>
 <ul>
-<li>AIに本当に奪ってほしい仕事をやらせる - Jev触ってみた（Zenn）</li>
-<li>完全にAIに実装を任せるようになるまで（Zenn）</li>
-<li>人類とAIにuseEffectは早すぎたのでLintで禁止した（Zenn）</li>
-<li>生成AIを使ってちゃんとテックブログを書く（Zenn）</li>
-<li>Anthropicが発表した、AIエージェント時代の認可仕様「WAG」とは？（Qiita）</li>
+<li>富岳を超えて：1000GPU超の計算基盤「Gaggle Cluster 2」を構成する技術（Zenn）</li>
+<li>DGX Spark2台でDeepSeek-V4.1-Flashを高速化した記録（Zenn）</li>
+<li>GPT-6.3 Astra（OpenAI）</li>
 </ul>
     </article>
 
     <section class="news-sources">
       <h2>出典</h2>
-      <ul><li><a href="https://zenn.dev/digitalio/articles/9786ab7bf02e9d" target="_blank" rel="noopener">AIに本当に奪ってほしい仕事をやらせる - Jev触ってみた</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/morikauche/articles/200afa8ab676ee" target="_blank" rel="noopener">完全にAIに実装を任せるようになるまで</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/microcms/articles/b46c5028f73452" target="_blank" rel="noopener">人類とAIにuseEffectは早すぎたのでLintで禁止した</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/levtech/articles/how-to-write-zenn-at-2026-11" target="_blank" rel="noopener">生成AIを使ってちゃんとテックブログを書く</a><span class="src-name">(Zenn)</span></li><li><a href="https://qiita.com/minorun365/items/72cfc1c3c877ecf8c911?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">Anthropicが発表した、AIエージェント時代の認可仕様「WAG」とは？ Workload Identityと何が違うのか</a><span class="src-name">(Qiita)</span></li></ul>
+      <ul><li><a href="https://zenn.dev/turing_motors/articles/60be102bac7cb4" target="_blank" rel="noopener">富岳を超えて：1000GPU超の計算基盤「Gaggle Cluster 2」を構成する技術</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/bita/articles/504ba1c06f18f3" target="_blank" rel="noopener">DGX Spark2台でDeepSeek-V4.1-Flashを高速化した記録</a><span class="src-name">(Zenn)</span></li><li><a href="https://openai.com/index/introducing-gpt-6-3-astra/" target="_blank" rel="noopener">GPT-6.3 Astra</a><span class="src-name">(Hacker News)</span></li></ul>
     </section>
   </main>
 
