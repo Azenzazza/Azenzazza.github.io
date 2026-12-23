@@ -5,8 +5,8 @@
   <link rel="stylesheet" href="../main.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ローカルLLMエージェントでGemma高速化 - Azenzazzaのサイト</title>
-  <meta name="description" content="AIエージェントの実装が開発速度と効率を劇的に向上させる実例が複数記事で示され、技術者にとって実践的価値が高い。">
+  <title>GitHub Copilotのエージェントで学ぶAI開発の新常識 - Azenzazzaのサイト</title>
+  <meta name="description" content="AIエージェントが開発フローを変える中、実装から運用、コスト管理まで幅広い課題が浮上している。複数記事が具体例を示し、エンジニアが直面する実践的なポイントを網羅しているため、読者に価値ある情報を提供できる。">
   <style>
     body {
       margin: 0;
@@ -185,54 +185,60 @@
       <a href="./normal.html">一般</a>
     </div>
 
-    <p class="news-date">2026年12月23日</p>
-    <h1>ローカルLLMエージェントでGemma高速化</h1>
+    <p class="news-date">2026年12月24日</p>
+    <h1>GitHub Copilotのエージェントで学ぶAI開発の新常識</h1>
 
     <article class="news-body">
 <h2>リード文</h2>
-<p>2026年12月1日に開催された Qualcomm Japan Robotics Center の開所式で、Gemma 4 26B‑A4B を Qualcomm Dragonwing IQ‑9075 EVK 上で高速に動作させた実証実験が披露された。今回の成功は、ローカル LLM エージェントを活用した <strong>llama.cpp の最適化プロセス</strong>が開発速度と効率を劇的に向上させたことを示す好例であり、AI エージェント活用の実践的価値が再認識された。</p>
+<p>AIエージェントが開発フローに本格参入し、GitHub Copilot の「エージェント」や Exastro の AI アシスタントといった実装例が次々に報告されています。本稿では、実装から運用、コスト管理、障害時の緊急停止まで、最新の事例を横断的に整理し、エンジニアが直面する実践的な課題とその対策を明らかにします。</p>
 
 <h2>背景</h2>
-<p>大規模言語モデル（LLM）の性能向上と同時に、エッジデバイス上での推論コストが課題となっている。特に数百億規模のパラメータを持つモデルは、CPU・GPU のリソースが限られる組込み環境での実装が難しいと指摘されてきた。一方、社内で利用できるローカル LLM（例：DeepSeek‑V4.1‑Flash‑1017 など）をベースにした「エージェント」技術は、コード生成や最適化指示を自動化し、開発者が手作業で行うチューニング作業を大幅に削減できる可能性がある。</p>
-<p>同時期に、エムニ社の「業務改善くん」や Sapeet の定例動画自動生成、ゲーム QA のテストケース自動作成といった事例が報告され、AI エージェントがコードレビュー・ドキュメント作成・テスト設計といった多様な開発フローに浸透しつつあることが示唆されている。これらの動向は、エンジニアが「AI にコードを書かせる」だけでなく、「AI が開発プロセス全体を支援する」段階へと移行していることを裏付けている。</p>
+<p>生成系 AI の API が従量課金制で提供されるようになり、開発者は「AI に何を頼むか」だけでなく「どのように頼むか」や「実行結果をどう監視するか」までを設計に組み込む必要が出てきました。Zenn の記事では、AI に対する敬語表現や「専門家」ロールの付与が回答精度に影響するという実験結果が示されています。また、Claude 5.6 のリリース情報からは、JSON 出力の保証が廃止され、失敗時に課金が発生するリスクが顕在化したことが報じられています。これらの動向は、AI エージェントを本番環境で運用する際の「プロンプト設計」と「コストリスク」の二重課題を浮き彫りにしています。</p>
 
 <h2>詳細</h2>
-<p>Qualcomm のデモでは、Gemma 4 26B‑A4B（26 B パラメータ）を Dragonwing IQ‑9075 EVK にデプロイするため、まず <a href="https://github.com/ggerganov/llama.cpp">llama.cpp</a> のビルドオプションを最適化した。具体的には、CPU の SIMD 命令セットを最大限活用し、メモリレイアウトをキャッシュフレンドリーに再配置した上で、量子化（4 ビット）を適用した。</p>
-<p>この最適化作業は、ローカル LLM エージェント（OpenCode エージェント）を介して実施された。エージェントは、社内で利用可能な DeepSeek‑V4.1‑Flash‑1017 をプロンプトエンジンとして用い、以下のようなタスクを自動化した。</p>
+<h3>1. エージェントとスキルの設計指針</h3>
+<p>Qiita の「GitHub Copilot のエージェント・スキルを作って分かった、大切な5つのこと」では、以下のポイントが強調されています。</p>
 <ul>
-<li>llama.cpp のコンパイルフラグ候補の列挙とベンチマーク指示</li>
-<li>量子化パラメータの調整と精度評価レポートの生成</li>
-<li>最適化結果を Git リポジトリに自動コミットし、CI/CD パイプラインへ反映</li>
+<li><strong>タスクの粒度を明確にする</strong>：エージェントは「ファイル作成」や「リファクタリング」など具体的な単位で指示する方が失敗率が低い。</li>
+<li><strong>入力プロンプトにロールを付与する</strong>：Zenn の実験と同様に「あなたは Java の専門家です」といった役割設定が出力の品質向上に寄与する。</li>
+<li><strong>失礼な口調が有効なケースもある</strong>：一部の研究では、命令形や強い口調が正答率を上げると報告されており、タスクの性質に応じてトーンを変える余地がある。</li>
+<li><strong>結果の検証ロジックを組み込む</strong>：エージェントが返すコードは自動テストや静的解析で二重チェックすることが推奨される。</li>
+<li><strong>コスト上限とモニタリングを設定する</strong>：呼び出し回数やトークン使用量に上限を設け、異常時は即座に停止できる仕組みが必須。</li>
 </ul>
-<p>エージェントの提案は、開発者が手動で試行錯誤する時間を数時間から数分に短縮し、デモ当日には実測で推論スループットが従来比で約 2 倍に向上したことが報告されている（正確な数値は公開されていないが、デモ映像からは明らかに高速化が確認できる）。</p>
-<p>同様のエージェント活用は、エムニ社の「業務改善くん」でも見られる。Claude Code・Codex を CLI で呼び出し、業務フローを図式化して改善策を提示するプロセスは、ローカル LLM が外部 API に依存せず社内環境で完結できる点が共通している。また、Sapeet のチームは Claude Code を用いて毎週金曜に 1〜2 分の機能説明動画を自動生成し、リリース説明の工数を削減した。</p>
-<p>さらに、ゲーム開発 QA の over_ 氏は Claude Code の「スキル」機能でテストケース作成を自動化し、1 機能あたり約 2 人日の工数削減を実現したと報告している。これらの事例は、ローカル LLM エージェントが「コード生成」だけでなく「テスト設計」「ドキュメント作成」「デプロイ自動化」までカバーできる汎用性を示す。</p>
+
+<h3>2. 運用時の安全策――緊急停止と再開</h3>
+<p>Exastro の AI アシスタントが Ansible Playbook を実行中に緊急停止できる仕組みは、実務での信頼性向上に直結します。具体的には、AI が生成した Playbook を UI から即時キャンセルし、実行ログを取得して「どこまで進んだか」を可視化するフローが構築されています。この手法は、AI に任せた自動化が予期せぬ結果を招いた場合でも、手動介入で安全にロールバックできる点が評価されています。</p>
+
+<h3>3. コスト監視と最適化の実例</h3>
+<p>Amazon Bedrock の API 呼び出しを New Relic AI Monitoring で計測し、意図的に過剰呼び出しさせた実験では、4 分でコストが急増する様子が確認されました。その後、モニタリングデータを元に呼び出し頻度を制御した結果、約 91% のコスト削減が実現されています。Claude 5.6 の課金モデルが失敗時にも課金される点と合わせると、AI API の利用は「正確さ」だけでなく「コストの可視化」と「失敗時の自動停止」が不可欠であることが分かります。</p>
+
+<h3>4. 実装から運用までのワークフロー例</h3>
+<p>上記の知見を統合すると、以下のような標準的なワークフローが提案できます。</p>
+<ol>
+<li>タスク定義：粒度を細かくし、ロール（例：Java の専門家）とトーン（敬語／命令形）を明示。</li>
+<li>エージェント実装：GitHub Copilot のスキルとしてコード生成ロジックを組み込み、テスト自動化を組み合わせる。</li>
+<li>モニタリング設定：New Relic などでトークン使用量とエラー率をリアルタイム監視し、閾値超過時に Webhook でエージェントを停止。</li>
+<li>緊急停止機構：Exastro の UI から手動キャンセルできるインタフェースを提供し、実行ログを保存。</li>
+<li>コストレビュー：定期的に使用レポートを分析し、プロンプトやスキルの最適化を実施。</li>
+</ol>
 
 <h2>影響・展望</h2>
-<p>ローカル LLM エージェントの成功は、エッジデバイスでの大規模モデル運用を現実的な選択肢に押し上げると同時に、開発フロー全体の自動化を促進する。特に、社内に閉じた LLM 環境を構築できる組織は、データ漏洩リスクを抑えつつ高速なイテレーションが可能になる。</p>
-<p>今後は、以下のような展開が予想される。</p>
-<ul>
-<li>ローカルエージェントと CI/CD の統合が標準化し、コード最適化やテスト自動生成がプルリクエスト単位で自動実行される。</li>
-<li>量子化や蒸留技術とエージェント指示が連携し、数百億規模モデルのエッジデプロイがさらに低コスト化する。</li>
-<li>エージェントが「開発者の代筆者」から「開発プロセス全体のオーケストレーター」へと役割を拡大し、エンジニアは「AI が出した結果をレビューし、責任を持つ」段階へ移行するという指摘（Qiita 記事）と合致する。</li>
-</ul>
-<p>この流れが加速すれば、AI エージェントは単なる補助ツールに留まらず、プロジェクト全体のスピードと品質を左右する中核技術になる可能性がある。</p>
+<p>AI エージェントの実装が成熟するにつれ、開発チームは「AI への指示」だけでなく「AI の行動を監視・制御」するスキルが求められます。Zenn の研究が示すように、プロンプトの人間的要素（敬語やロール）が出力品質に影響することは、今後のプロンプトエンジニアリングの標準化につながる可能性があります。また、Claude 5.6 の課金モデル変更は、AI サービス全般で「失敗時の課金防止策」への投資が加速する見込みです。さらに、New Relic のような外部モニタリングツールと連携したコスト最適化は、企業が AI 活用をスケールさせる上で必須のプラクティスになると予測されます。</p>
 
 <h2>まとめ</h2>
-<p>Qualcomm のデモは、ローカル LLM エージェントがハードウェア最適化と開発プロセス自動化を同時に実現できることを示した好例である。エムニ社や Sapeet、ゲーム QA の事例と合わせて、AI エージェントが開発速度・効率を劇的に向上させる実証が蓄積されつつある。今後、エージェントと CI/CD の深い統合が進むことで、エッジ AI の実装ハードルはさらに下がり、エンジニアは「AI が生成したアウトプットを検証・責任を持つ」新たな役割へとシフトしていくことが期待される。</p>
+<p>GitHub Copilot のエージェント構築事例と、Exastro・New Relic・Claude の最新情報を通じて、AI エージェントの実装・運用に必要な「プロンプト設計」「安全な停止」「コスト監視」の三本柱が浮き彫りになりました。これらを体系的に取り入れることで、開発フローの効率化とリスク管理の両立が可能になるといえるでしょう。</p>
 
-<ul>
-<li>Zenn: ローカルLLMエージェントを使って、Qualcomm IQ-9075上のGemma 4 26B-A4Bを高速化した話</li>
-<li>Zenn: Claude Code・Codex との壁打ちで業務フローを図にし、改善の打ち手を作る「業務改善くん」を作った</li>
-<li>Qiita: Claude Codeで毎週1〜2分の機能説明動画を作っている話</li>
-<li>Qiita: AIが書く時代、エンジニアの仕事は「読んで責任を持つこと」になった</li>
-<li>Qiita: Claude Codeの「スキル」でテストケース作成を自動化したら、1機能あたり2人日ほど工数削減できた話</li>
-</ul>
+<h2>出典</h2>
+<p>AIには「失礼に頼んだほうがいい説」「専門家だと名乗らせた方がいい説」今のClaudeで確かめてみた（Zenn）<br>
+GitHub Copilotのエージェント・スキルを作って分かった、大切なこと（Qiita）<br>
+ExastroのAIアシスタントに任せたAnsible Playbookを画面から緊急停止する仕組み（Qiita）<br>
+わざと暴走させたBedrockに4分で気づけた！直すとコストは約91%減（Qiita）<br>
+Claude 5.6 kills guaranteed JSON outputs and bills you when it fails（Hacker News）</p>
     </article>
 
     <section class="news-sources">
       <h2>出典</h2>
-      <ul><li><a href="https://zenn.dev/fixstars/articles/qualcomm-qjrc-gemma4" target="_blank" rel="noopener">ローカルLLMエージェントを使って、Qualcomm IQ-9075上のGemma 4 26B-A4Bを高速化した話</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/emuni/articles/workflow-improvement-kun-agent-cli" target="_blank" rel="noopener">Claude Code・Codex との壁打ちで業務フローを図にし、改善の打ち手を作る「業務改善くん」を作った</a><span class="src-name">(Zenn)</span></li><li><a href="https://qiita.com/subaru__sato/items/8e2c9e76153dced4b703?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">Claude Codeで毎週1〜2分の機能説明動画を作っている話</a><span class="src-name">(Qiita)</span></li><li><a href="https://qiita.com/iwata_at/items/1942de7dd1d55529b29c?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">AIが書く時代、エンジニアの仕事は「読んで責任を持つこと」になった</a><span class="src-name">(Qiita)</span></li><li><a href="https://qiita.com/over_/items/6bd29478efe91356ec42?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">Claude Codeの「スキル」でテストケース作成を自動化したら、1機能あたり2人日ほど工数削減できた話</a><span class="src-name">(Qiita)</span></li></ul>
+      <ul><li><a href="https://zenn.dev/sdb_blog/articles/ai-politeness-persona" target="_blank" rel="noopener">AIには「失礼に頼んだほうがいい説」「専門家だと名乗らせた方がいい説」今のClaudeで確かめてみた</a><span class="src-name">(Zenn)</span></li><li><a href="https://qiita.com/Ai-Fukiharu/items/cde254b9f120199788ba?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">GitHub Copilotのエージェント・スキルを作って分かった、大切なこと</a><span class="src-name">(Qiita)</span></li><li><a href="https://qiita.com/Exastro-community/items/45348f27084ce7543656?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">ExastroのAIアシスタントに任せたAnsible Playbookを画面から緊急停止する仕組み</a><span class="src-name">(Qiita)</span></li><li><a href="https://qiita.com/KyoyaNishida/items/2456b6a79bdca11a61b1?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">【New Relic】わざと暴走させたBedrockに4分で気づけた！直すとコストは約91%減</a><span class="src-name">(Qiita)</span></li><li><a href="https://www.notebookcheck.net/Anthropic-announces-Claude-5-6-kills-guaranteed-JSON-outputs-and-bills-you-when-it-fails.1485918.0.html" target="_blank" rel="noopener">Claude 5.6 kills guaranteed JSON outputs and bills you when it fails</a><span class="src-name">(Hacker News)</span></li></ul>
     </section>
   </main>
 
