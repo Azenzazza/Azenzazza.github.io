@@ -5,8 +5,8 @@
   <link rel="stylesheet" href="../main.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GitHub Copilotのエージェントで学ぶAI開発の新常識 - Azenzazzaのサイト</title>
-  <meta name="description" content="AIエージェントが開発フローを変える中、実装から運用、コスト管理まで幅広い課題が浮上している。複数記事が具体例を示し、エンジニアが直面する実践的なポイントを網羅しているため、読者に価値ある情報を提供できる。">
+  <title>育児・開発で活躍するAIエージェント - Azenzazzaのサイト</title>
+  <meta name="description" content="複数記事で育児、開発、業務支援と倫理問題に触れ、AIエージェントの多様化と課題が同時に浮き彫りになっている。">
   <style>
     body {
       margin: 0;
@@ -185,60 +185,64 @@
       <a href="./normal.html">一般</a>
     </div>
 
-    <p class="news-date">2026年12月24日</p>
-    <h1>GitHub Copilotのエージェントで学ぶAI開発の新常識</h1>
+    <p class="news-date">2026年12月25日</p>
+    <h1>育児・開発で活躍するAIエージェント</h1>
 
     <article class="news-body">
 <h2>リード文</h2>
-<p>AIエージェントが開発フローに本格参入し、GitHub Copilot の「エージェント」や Exastro の AI アシスタントといった実装例が次々に報告されています。本稿では、実装から運用、コスト管理、障害時の緊急停止まで、最新の事例を横断的に整理し、エンジニアが直面する実践的な課題とその対策を明らかにします。</p>
+<p>AIエージェントが育児支援からソフトウェア開発、運用監視まで多様な領域で活躍し始めている。一方で、倫理的課題やサプライチェーン攻撃といったリスクも顕在化しており、技術者コミュニティでの議論が活発化している。</p>
 
 <h2>背景</h2>
-<p>生成系 AI の API が従量課金制で提供されるようになり、開発者は「AI に何を頼むか」だけでなく「どのように頼むか」や「実行結果をどう監視するか」までを設計に組み込む必要が出てきました。Zenn の記事では、AI に対する敬語表現や「専門家」ロールの付与が回答精度に影響するという実験結果が示されています。また、Claude 5.6 のリリース情報からは、JSON 出力の保証が廃止され、失敗時に課金が発生するリスクが顕在化したことが報じられています。これらの動向は、AI エージェントを本番環境で運用する際の「プロンプト設計」と「コストリスク」の二重課題を浮き彫りにしています。</p>
+<p>昨年開催された「MEKIKI X AI ハッカソンもぐもぐ勉強会 Advent Calendar 2025」に続き、今年は「AIハッカソン・もぐもぐ勉強会 X Tokenomics Advent Calendar 2026」が実施された。参加者は24日目に「育児を手助けする AI エージェント」をテーマに記事を投稿し、赤ちゃんが寝ている間に自分の時間を確保したいという日常的なジレンマに対し、AIが育児記録や家事カレンダーを横断的に参照して最適な行動提案を行う仕組みを紹介した。</p>
+<p>同時期に、ソフトウェア開発向けの「コーディングエージェント」についても議論が深まった。エージェントは従来のライブラリ再利用という経済的動機を超えて、コード生成コストが低下した結果、既存ライブラリを調査・拡張する手間よりも直接実装を選択するケースが増えている。</p>
+<p>さらに、Qiita では「AIで作ってみた系」の増加に伴う倫理的懸念や、AI エージェントが利用する「Skills」のサプライチェーン攻撃リスク、Exastro の AI アシスタントによる設定変更履歴の追跡といった実務的課題が取り上げられ、AI エージェントの社会的受容と安全性が問われるようになっている。</p>
 
 <h2>詳細</h2>
-<h3>1. エージェントとスキルの設計指針</h3>
-<p>Qiita の「GitHub Copilot のエージェント・スキルを作って分かった、大切な5つのこと」では、以下のポイントが強調されています。</p>
+<h3>育児支援エージェントの実装例</h3>
+<p>「育児を手助けする AI エージェントを作成してみた」では、赤ちゃんが寝た瞬間にユーザーがゲームをしたいかどうかを判断する際、エージェントが以下の情報を自動取得する仕組みが示された。</p>
 <ul>
-<li><strong>タスクの粒度を明確にする</strong>：エージェントは「ファイル作成」や「リファクタリング」など具体的な単位で指示する方が失敗率が低い。</li>
-<li><strong>入力プロンプトにロールを付与する</strong>：Zenn の実験と同様に「あなたは Java の専門家です」といった役割設定が出力の品質向上に寄与する。</li>
-<li><strong>失礼な口調が有効なケースもある</strong>：一部の研究では、命令形や強い口調が正答率を上げると報告されており、タスクの性質に応じてトーンを変える余地がある。</li>
-<li><strong>結果の検証ロジックを組み込む</strong>：エージェントが返すコードは自動テストや静的解析で二重チェックすることが推奨される。</li>
-<li><strong>コスト上限とモニタリングを設定する</strong>：呼び出し回数やトークン使用量に上限を設け、異常時は即座に停止できる仕組みが必須。</li>
+<li>育児記録から赤ちゃんの睡眠パターンや体調を分析</li>
+<li>カレンダーから家族の予定や残っている家事を抽出</li>
+<li>取得したデータをもとに「今すぐゲームをしてもよい」か否かを提示</li>
 </ul>
+<p>このように、複数のコンテキストを統合してリアルタイムに意思決定を支援する点が、従来の単一機能型チャットボットと大きく異なる。</p>
 
-<h3>2. 運用時の安全策――緊急停止と再開</h3>
-<p>Exastro の AI アシスタントが Ansible Playbook を実行中に緊急停止できる仕組みは、実務での信頼性向上に直結します。具体的には、AI が生成した Playbook を UI から即時キャンセルし、実行ログを取得して「どこまで進んだか」を可視化するフローが構築されています。この手法は、AI に任せた自動化が予期せぬ結果を招いた場合でも、手動介入で安全にロールバックできる点が評価されています。</p>
+<h3>コーディングエージェントとライブラリ選択の変遷</h3>
+<p>「コーディングエージェントとライブラリの進化」では、エージェントがライブラリを利用する代わりに「直接実装」を選ぶケースが増えている理由が分析された。</p>
+<ul>
+<li>コード生成の限界費用が低下したため、ライブラリ調査・拡張にかかる時間的コストが相対的に高くなる</li>
+<li>既存ライブラリの仕様把握や制約理解が必要な場面で、エージェントはそれよりも即座にコードを生成した方が効率的と判断</li>
+</ul>
+<p>この傾向は、ソフトウェア開発における「再利用」から「自動生成」へのパラダイムシフトを示唆している。</p>
 
-<h3>3. コスト監視と最適化の実例</h3>
-<p>Amazon Bedrock の API 呼び出しを New Relic AI Monitoring で計測し、意図的に過剰呼び出しさせた実験では、4 分でコストが急増する様子が確認されました。その後、モニタリングデータを元に呼び出し頻度を制御した結果、約 91% のコスト削減が実現されています。Claude 5.6 の課金モデルが失敗時にも課金される点と合わせると、AI API の利用は「正確さ」だけでなく「コストの可視化」と「失敗時の自動停止」が不可欠であることが分かります。</p>
+<h3>倫理的課題とコミュニティの声</h3>
+<p>Qiita の「技術者倫理のないバイブコーダー増えすぎじゃないですか？」では、AI で作られたコンテンツが増加する中で、倫理的判断基準が不明瞭になるリスクが指摘された。「AIで作ってみた系」の投稿が日常的に流れる一方で、倫理的に問題がある可能性のあるプロダクトが増えていることへの懸念が表明されている。</p>
 
-<h3>4. 実装から運用までのワークフロー例</h3>
-<p>上記の知見を統合すると、以下のような標準的なワークフローが提案できます。</p>
-<ol>
-<li>タスク定義：粒度を細かくし、ロール（例：Java の専門家）とトーン（敬語／命令形）を明示。</li>
-<li>エージェント実装：GitHub Copilot のスキルとしてコード生成ロジックを組み込み、テスト自動化を組み合わせる。</li>
-<li>モニタリング設定：New Relic などでトークン使用量とエラー率をリアルタイム監視し、閾値超過時に Webhook でエージェントを停止。</li>
-<li>緊急停止機構：Exastro の UI から手動キャンセルできるインタフェースを提供し、実行ログを保存。</li>
-<li>コストレビュー：定期的に使用レポートを分析し、プロンプトやスキルの最適化を実施。</li>
-</ol>
+<h3>サプライチェーン攻撃への警戒</h3>
+<p>同じく Qiita の「エージェント Skills の供給網攻撃：入れる前に確認する項目」では、VS Code、GitHub Copilot などの開発ツールと連携するエージェントスキルが、サプライチェーン攻撃の入り口になるケースが紹介された。攻撃を防ぐために「導入前のチェックリスト」を作成し、信頼性の検証が推奨されている。</p>
+
+<h3>運用監視と変更履歴の可視化</h3>
+<p>Exastro の AI アシスタントに関する記事では、システム障害時に「直前に何が変わったか」を質問し、誰がいつ何を変更したかを実行記録から自動で抽出できる機能が紹介された。これにより、設定変更が原因と疑われる障害のトラブルシューティング時間が短縮できる可能性が示唆されている。</p>
 
 <h2>影響・展望</h2>
-<p>AI エージェントの実装が成熟するにつれ、開発チームは「AI への指示」だけでなく「AI の行動を監視・制御」するスキルが求められます。Zenn の研究が示すように、プロンプトの人間的要素（敬語やロール）が出力品質に影響することは、今後のプロンプトエンジニアリングの標準化につながる可能性があります。また、Claude 5.6 の課金モデル変更は、AI サービス全般で「失敗時の課金防止策」への投資が加速する見込みです。さらに、New Relic のような外部モニタリングツールと連携したコスト最適化は、企業が AI 活用をスケールさせる上で必須のプラクティスになると予測されます。</p>
+<p>AI エージェントが日常生活の隙間時間や開発プロセス全体に浸透することで、作業効率の向上と意思決定支援が期待できる。一方で、倫理的判断基準の欠如やサプライチェーン攻撃といったリスクは、技術者コミュニティが標準化やベストプラクティスを策定しなければ拡大する恐れがある。</p>
+<p>今後は、育児支援や開発支援といった「用途別エージェント」の専門化が進むと同時に、AI が生成したコードや設定変更の「トレーサビリティ」を確保する仕組みが重要視されるだろう。また、倫理的ガイドラインの策定と、スキル供給網のセキュリティ検証が業界全体の信頼性を左右する鍵となる。</p>
 
 <h2>まとめ</h2>
-<p>GitHub Copilot のエージェント構築事例と、Exastro・New Relic・Claude の最新情報を通じて、AI エージェントの実装・運用に必要な「プロンプト設計」「安全な停止」「コスト監視」の三本柱が浮き彫りになりました。これらを体系的に取り入れることで、開発フローの効率化とリスク管理の両立が可能になるといえるでしょう。</p>
+<p>AI エージェントは育児からソフトウェア開発、運用監視まで多様な場面で実用化が進んでいるが、倫理・セキュリティ面の課題も同時に顕在化している。技術者は利便性とリスクのバランスを取りながら、標準化と検証プロセスの整備を進める必要がある。</p>
 
-<h2>出典</h2>
-<p>AIには「失礼に頼んだほうがいい説」「専門家だと名乗らせた方がいい説」今のClaudeで確かめてみた（Zenn）<br>
-GitHub Copilotのエージェント・スキルを作って分かった、大切なこと（Qiita）<br>
-ExastroのAIアシスタントに任せたAnsible Playbookを画面から緊急停止する仕組み（Qiita）<br>
-わざと暴走させたBedrockに4分で気づけた！直すとコストは約91%減（Qiita）<br>
-Claude 5.6 kills guaranteed JSON outputs and bills you when it fails（Hacker News）</p>
+<ul>
+<li>育児を手助けする AI エージェントを作成してみた – Zenn（https://zenn.dev/yutakon/articles/2cf328e57dd785）</li>
+<li>コーディングエージェントとライブラリの進化 – Zenn（https://zenn.dev/sisiodos/articles/25b075a80f269f）</li>
+<li>技術者倫理のないバイブコーダー増えすぎじゃないですか？？ – Qiita（https://qiita.com/Michinosuke/items/beec25c79b2183e32cb9）</li>
+<li>エージェント Skills の供給網攻撃：入れる前に確認する項目 – Qiita（https://qiita.com/shahin0809/items/42973bdf4a589a425672）</li>
+<li>Exastro の AI アシスタントに「直前に何が変わった？」と聞く手順 – Qiita（https://qiita.com/Exastro-community/items/1f7ab71e8b69de6ada1b）</li>
+</ul>
     </article>
 
     <section class="news-sources">
       <h2>出典</h2>
-      <ul><li><a href="https://zenn.dev/sdb_blog/articles/ai-politeness-persona" target="_blank" rel="noopener">AIには「失礼に頼んだほうがいい説」「専門家だと名乗らせた方がいい説」今のClaudeで確かめてみた</a><span class="src-name">(Zenn)</span></li><li><a href="https://qiita.com/Ai-Fukiharu/items/cde254b9f120199788ba?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">GitHub Copilotのエージェント・スキルを作って分かった、大切なこと</a><span class="src-name">(Qiita)</span></li><li><a href="https://qiita.com/Exastro-community/items/45348f27084ce7543656?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">ExastroのAIアシスタントに任せたAnsible Playbookを画面から緊急停止する仕組み</a><span class="src-name">(Qiita)</span></li><li><a href="https://qiita.com/KyoyaNishida/items/2456b6a79bdca11a61b1?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">【New Relic】わざと暴走させたBedrockに4分で気づけた！直すとコストは約91%減</a><span class="src-name">(Qiita)</span></li><li><a href="https://www.notebookcheck.net/Anthropic-announces-Claude-5-6-kills-guaranteed-JSON-outputs-and-bills-you-when-it-fails.1485918.0.html" target="_blank" rel="noopener">Claude 5.6 kills guaranteed JSON outputs and bills you when it fails</a><span class="src-name">(Hacker News)</span></li></ul>
+      <ul><li><a href="https://zenn.dev/yutakon/articles/2cf328e57dd785" target="_blank" rel="noopener">育児を手助けする AI エージェントを作成してみた</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/sisiodos/articles/25b075a80f269f" target="_blank" rel="noopener">コーディングエージェントとライブラリの進化</a><span class="src-name">(Zenn)</span></li><li><a href="https://qiita.com/Michinosuke/items/beec25c79b2183e32cb9?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">技術者倫理のないバイブコーダー増えすぎじゃないですか？？</a><span class="src-name">(Qiita)</span></li><li><a href="https://qiita.com/shahin0809/items/42973bdf4a589a425672?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">エージェント Skills の供給網攻撃：入れる前に確認する項目</a><span class="src-name">(Qiita)</span></li><li><a href="https://qiita.com/Exastro-community/items/1f7ab71e8b69de6ada1b?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">ExastroのAIアシスタントに「直前に何が変わった？」と聞き、誰がいつ何を変えたかを実行の記録から追う手順</a><span class="src-name">(Qiita)</span></li></ul>
     </section>
   </main>
 
