@@ -5,8 +5,8 @@
   <link rel="stylesheet" href="../main.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI 時代のソフトウェアエンジニアの生き方と学び方 - Azenzazzaのサイト</title>
-  <meta name="description" content="AIがコードを自動生成することで、開発者は設計・テスト・設計レビューに集中できるようになり、業務プロセスの再設計が求められる。">
+  <title>さよならローカルCLI、Claude Projectsへようこそ - Azenzazzaのサイト</title>
+  <meta name="description" content="AIツールとクラウドインフラの相乗効果が実務で注目されている。Claude ProjectsやRTX4090によるLLM開発、CI/CD自動化など、開発者が直面する課題と解決策をまとめることで、技術者にとって実践的な知見を提供できる。">
   <style>
     body {
       margin: 0;
@@ -185,40 +185,51 @@
       <a href="./normal.html">一般</a>
     </div>
 
-    <p class="news-date">2026年12月27日</p>
-    <h1>AI 時代のソフトウェアエンジニアの生き方と学び方</h1>
+    <p class="news-date">2026年12月28日</p>
+    <h1>さよならローカルCLI、Claude Projectsへようこそ</h1>
 
     <article class="news-body">
 <h2>リード文</h2>
-<p>AI がコードを自動生成する時代が到来し、開発者は「書く」作業から「設計・テスト・レビュー」へと役割をシフトしています。本稿では、AI が主役となった開発プロセスの実態と、エンジニアが取るべきキャリア・学習戦略を、最新の Zenn 記事をもとに整理します。</p>
+<p>エンジニアがローカルのCLIからクラウド上のClaude Projectsへと舵を切る動きが加速している。RTX4090を活用したローカルLLM開発や、AI支援型CI/CDの自動化といった実践例とともに、Google Cloudが示す2027年に向けた技術領域の指針を交えて、AIとクラウド統合の最新潮流を概観する。</p>
 
 <h2>背景</h2>
-<p>AI がコードを書くという現象は、数年で急速に浸透しました。Zenn の記事「AI 時代のソフトウェアエンジニアの生き方と学び方」によれば、1〜2 年前は信頼性に課題があった AI 生成コードも、現在では多くのプロジェクトで実運用できるレベルに達しています。その結果、開発者がコードを「読む」時間は大幅に減少し、AI なしの開発に戻りたがる人は少なくなっています。</p>
-<p>この変化は、過去のコンピュータ史と類似点があります。「AI時代のエンジニアのキャリアを考える」では、コンピュータという言葉自体が「計算をする人」を指していたことが紹介され、1940 年代の NASA 前身研究所で膨大なデータを手作業で計算した女性たち（ドロシー・ヴォーン率いる部隊）が例に挙げられています。計算という一次的作業が機械に置き換わったとき、人は新たな価値創造へと転換した歴史が、現在の AI コーディングにも通じると指摘されています。</p>
+<p>AIツールとクラウドインフラの相乗効果は、開発フローの効率化とコスト最適化の両面で注目を集めている。従来、エンジニアはローカル環境でCLI（コマンドラインインタフェース）を使い、Claude Code に指示を出すことが一般的だった。しかし、Boris氏が実践する「Projects」中心のワークフローは、個々のエージェントを手元で制御する段階から、クラウド上でプロジェクト全体のエージェント群をマネジメントする段階へと抽象化レベルを一段上げている。さらに、GPUリソースが高騰する中で、RTX4090 のようなハイエンドGPUをローカルに持つ開発者は、LLM（大規模言語モデル）の「動かす」だけでなく「作る」ことにも挑戦し、AIチップの製造プロセスが世界のEUV（極紫外線）容量の6〜9%を占めるまでに成長しているという産業動向と相まって、ハードウェアとクラウドの融合が不可欠となっている。</p>
 
 <h2>詳細</h2>
-<p><strong>AI が担うコード生成の実態</strong>は、Zenn の二つの記事で共通して語られています。AI が生成したコードは、単なるテンプレートではなく、テストケースや依存関係まで自動で組み立てられるケースが増えています。特に「Claude Project がアップデートされたので、改めて入門してみた」では、Claude がタスクの振り分けや進捗管理を自動化し、個人開発者が「ToDo アプリ」の全タスクを投げ込むだけで実装が進む様子が紹介されています。</p>
-<p>このようなツールが普及すると、エンジニアは次のような領域に注力する必要があります。</p>
-<ul>
-<li>設計思考：システム全体の構造やインターフェースを定義し、AI に適切な指示（プロンプト）を与える。</li>
-<li>テスト戦略：AI が生成したコードの品質保証のため、テストケースの網羅性と自動化パイプラインの構築。</li>
-<li>コードレビューとセキュリティ：AI の出力は「信頼できる」ものの、脆弱性や設計上の盲点は人間が検証する。</li>
-<li>プロンプトエンジニアリング：AI に期待する出力を得るための質問術や指示文の最適化。</li>
-</ul>
-<p>「AI 時代のソフトウェアエンジニアの生き方と学び方」では、これらのスキルが「新しい学び方」の柱として挙げられ、実務での具体例として「AI が書いたコードを読まない」ことが常態化した現状が示されています。つまり、エンジニアは「コードを読む」から「コードを評価・統合」へと役割が転換しています。</p>
-<p>さらに、AI ツールの活用は単なるコーディング支援に留まらず、プロジェクト管理まで拡張されています。Claude Project のアップデートでは、AI がタスクの優先順位付けや進捗の可視化を自動で行う機能が追加され、開発フロー全体の効率化が実感できると報告されています。これにより、開発者は「何をすべきか」よりも「どのように価値を最大化するか」に時間を割くことが可能になります。</p>
+<h3>Claude Projectsへの移行とその効果</h3>
+<p>Boris氏は、仕事の95%をClaude Projectsで完結させ、残りの5%はSlackのメンション（Tag）で処理すると述べている。ローカルCLIで複数タブやworktreeを開く運用をやめ、GUIベースのProjectsに統合したことで、エージェントの管理が一元化され、プロジェクト全体の可視性が向上した。これは単なるUIの変化ではなく、エンジニアが扱う抽象レベルが変化したことを示す。</p>
+
+<h3>AI支援型CI/CDの実装例</h3>
+<p>MyVisionでEMを務める@_necocoa氏は、CI/CDのフラストレーション解消のためにClaude Projectsを活用し、AIがサブプロジェクトを自動で処理するフローを構築した。具体的には、PRベースでコードを生成・レビューし、動画や差分をGitHubで確認するというプロセスを導入した。その結果、2026年に作成したPRは1,165件、うちMergeが874件、Closeが258件に達し、CI/CD全体の所要時間が約半分に短縮された。</p>
+
+<h3>RTX4090での日本語LLM開発実験</h3>
+<p>RTX4090（VRAM 24GB）を搭載した開発環境（Ryzen 9 5950X / 64GB RAM）で、一般ユーザーでも「それっぽい」LLMを作成できるかを検証した実験が報告されている。目的は、フルスクラッチでのモデル構築ではなく、手の届くリソースでLLMを実装できるかを確認することにあり、性能の最適化よりもアクセス可能性に重点を置いた。</p>
+
+<h3>Google Cloudが示す2027年に向けた技術領域</h3>
+<p>Google Cloud Japanの高田氏は、2027年に向けて押さえておきたい4つの技術領域を提示している。AIモデルが基盤になる中で、周辺の仕組みや業務プロセスが重要になるという視点は、Claude ProjectsやAI支援型CI/CDといった実装例と整合し、クラウド上でのエージェント管理や自動化が今後の標準になる可能性を示唆している。</p>
+
+<h3>産業規模で見たAIチップの拡大</h3>
+<p>最新データによれば、NvidiaのAIチップは2023年に世界のEUV容量の1%を占めていたが、2024年には6〜9%へとシェアを拡大している。この成長は、GPUリソースへの需要増大と、クラウド上でのAI処理が加速していることを裏付けており、ローカルGPU（RTX4090）とクラウドGPUのハイブリッド活用が現実味を帯びてきている。</p>
 
 <h2>影響・展望</h2>
-<p>AI がコード生成の中心になることで、業務プロセスの再設計が急務となります。設計・テスト・レビューにリソースを集中させる組織は、開発サイクルの短縮と品質向上を同時に実現できる可能性があります。また、過去の計算作業の自動化と同様に、エンジニアは「高度な設計思考」や「セキュリティ・ガバナンス」といった付加価値領域へシフトし、キャリアパスも「AI プロンプトスペシャリスト」や「AI セキュリティ監査官」など新たな職種が出現する可能性があるとみられます。</p>
-<p>一方で、AI の出力を盲目的に受け入れるリスクも指摘されています。コードの品質保証や脆弱性検出は、依然として人間の専門知識が不可欠であるため、教育機関や企業は「AI と共生する開発力」の育成に注力する必要があります。</p>
+<p>CLIからProjectsへの移行は、開発者がローカル環境に依存しないワークフローを実現し、チーム全体での作業可視化と迅速なフィードバックを可能にする。AI支援型CI/CDの成功例は、コードレビューやデプロイの自動化が実務レベルで有効であることを示し、今後はさらに多様なサブタスクがAIに委任される可能性がある。RTX4090でのLLM実験は、個人開発者でも一定規模のモデルを構築できる門戸を開き、クラウドリソースと組み合わせたハイブリッド学習環境の構築が期待される。Google Cloudが提唱する技術領域と、AIチップの製造規模拡大は、インフラ供給側のスケールアップを促し、エッジとクラウドの境界が曖昧になることで、開発者は最適なリソース選択が求められるようになるだろう。</p>
 
 <h2>まとめ</h2>
-<p>AI がコードを書き、タスク管理まで担う現代では、エンジニアは「書く」から「設計・評価・統合」へと役割を転換しています。過去の計算自動化と同様に、開発プロセス全体の再設計と新たなスキル習得が求められ、AI と共に価値を創出するキャリアが主流になると予測されます。</p>
+<p>ローカルCLIからClaude Projectsへのシフトは、エンジニアリングの抽象化レベルを上げ、AIとクラウドの統合を加速させている。RTX4090でのLLM開発実験やAI支援型CI/CDの導入事例は、実務での効果を実証し、Google Cloudが示す技術領域とAIチップの市場拡大が相まって、今後数年で開発フロー全体がクラウド中心へと再編される可能性が高い。</p>
+
+<!-- 出典 -->
+<ul>
+<li><a href="https://zenn.dev/karamage/articles/0ef44d8437e7b7">さよならローカルCLI、Claude Projectsへようこそ（Zenn）</a></li>
+<li><a href="https://zenn.dev/kiakiraki/articles/4f2592ebe1c6bc">RTX4090で日本語LLMはフルスクラッチできるのか（Zenn）</a></li>
+<li><a href="https://zenn.dev/my_vision/articles/2026-ci-improvement">CI/CD をコツコツ改善したら、半分の時間になった（Zenn）</a></li>
+<li><a href="https://zenn.dev/google_cloud_jp/articles/82a7572741c218">マネージャーからプレイヤーに転生した僕が、2027 年に向けて押さえておきたい Google Cloud の 4 つの技術領域（Zenn）</a></li>
+<li><a href="https://epoch.ai/data-insights/nvidia-euv-capacity-share">Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023（Hacker News）</a></li>
+</ul>
     </article>
 
     <section class="news-sources">
       <h2>出典</h2>
-      <ul><li><a href="https://zenn.dev/deepgroove_blog/articles/89eb867105ef99" target="_blank" rel="noopener">AI時代のエンジニアのキャリアを考える: 計算をやめた人間は、何をするようになったか</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/knowledgework/articles/5ac6eb1e8ad4b2" target="_blank" rel="noopener">AI 時代のソフトウェアエンジニアの生き方と学び方</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/gemcook/articles/claude-projects-intro" target="_blank" rel="noopener">Claude Projectがアップデートされたので、改めて入門してみた：概要と使い方</a><span class="src-name">(Zenn)</span></li></ul>
+      <ul><li><a href="https://zenn.dev/karamage/articles/0ef44d8437e7b7" target="_blank" rel="noopener">さよならローカルCLI、Claude Projectsへようこそ</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/kiakiraki/articles/4f2592ebe1c6bc" target="_blank" rel="noopener">RTX4090で日本語LLMはフルスクラッチできるのか</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/my_vision/articles/2026-ci-improvement" target="_blank" rel="noopener">CI/CD をコツコツ改善したら、半分の時間になった</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/google_cloud_jp/articles/82a7572741c218" target="_blank" rel="noopener">マネージャーからプレイヤーに転生した僕が、2027 年に向けて押さえておきたい Google Cloud の 4 つの技術領域</a><span class="src-name">(Zenn)</span></li><li><a href="https://epoch.ai/data-insights/nvidia-euv-capacity-share" target="_blank" rel="noopener">Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023</a><span class="src-name">(Hacker News)</span></li></ul>
     </section>
   </main>
 
