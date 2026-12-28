@@ -5,8 +5,8 @@
   <link rel="stylesheet" href="../main.css">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>さよならローカルCLI、Claude Projectsへようこそ - Azenzazzaのサイト</title>
-  <meta name="description" content="AIツールとクラウドインフラの相乗効果が実務で注目されている。Claude ProjectsやRTX4090によるLLM開発、CI/CD自動化など、開発者が直面する課題と解決策をまとめることで、技術者にとって実践的な知見を提供できる。">
+  <title>LLMで自分専用の推薦システムを作る - Azenzazzaのサイト</title>
+  <meta name="description" content="近年のLLM活用が個人・企業の開発・運用を大きく変えている。記事群はLLMでの推論・開発環境構築、Claude Projects、AI認定試験など、AIを実務に落とし込む実例を示しており、読者にとって実践的な価値が高い。">
   <style>
     body {
       margin: 0;
@@ -185,51 +185,63 @@
       <a href="./normal.html">一般</a>
     </div>
 
-    <p class="news-date">2026年12月28日</p>
-    <h1>さよならローカルCLI、Claude Projectsへようこそ</h1>
+    <p class="news-date">2026年12月29日</p>
+    <h1>LLMで自分専用の推薦システムを作る</h1>
 
     <article class="news-body">
 <h2>リード文</h2>
-<p>エンジニアがローカルのCLIからクラウド上のClaude Projectsへと舵を切る動きが加速している。RTX4090を活用したローカルLLM開発や、AI支援型CI/CDの自動化といった実践例とともに、Google Cloudが示す2027年に向けた技術領域の指針を交えて、AIとクラウド統合の最新潮流を概観する。</p>
+<p>個人が所有するRSSフィードをLLMで自動評価し、価値ある記事だけをSlackへ通知する「rss‑curator」。この仕組みは、膨大な技術情報の中から本当に読むべき情報を選別する、AI活用の実践例として注目を集めている。</p>
 
 <h2>背景</h2>
-<p>AIツールとクラウドインフラの相乗効果は、開発フローの効率化とコスト最適化の両面で注目を集めている。従来、エンジニアはローカル環境でCLI（コマンドラインインタフェース）を使い、Claude Code に指示を出すことが一般的だった。しかし、Boris氏が実践する「Projects」中心のワークフローは、個々のエージェントを手元で制御する段階から、クラウド上でプロジェクト全体のエージェント群をマネジメントする段階へと抽象化レベルを一段上げている。さらに、GPUリソースが高騰する中で、RTX4090 のようなハイエンドGPUをローカルに持つ開発者は、LLM（大規模言語モデル）の「動かす」だけでなく「作る」ことにも挑戦し、AIチップの製造プロセスが世界のEUV（極紫外線）容量の6〜9%を占めるまでに成長しているという産業動向と相まって、ハードウェアとクラウドの融合が不可欠となっている。</p>
+<p>近年、LLM（大規模言語モデル）の普及に伴い、情報過多の問題が顕在化している。特にエンジニアは、国内外の技術ブログやOSS情報をRSSで購読し、日々膨大な記事に直面している。著者は、海外技術ブログを購読する中で「読む必要のない記事に時間を費やす」ケースが頻発したことから、事前に記事の有用性を判定できるシステムを求めていた。</p>
+<p>このようなニーズは、AIを実務フローに組み込む動きと合致する。Zennに掲載された「LLMで自分専用の推薦システムを作る」や、Claude Projectsへの移行事例、ISTQBのAI試験合格体験など、LLMを開発・運用に落とし込む実例が相次いでいることから、個人レベルでもAI活用が加速しているとみられる。</p>
 
 <h2>詳細</h2>
-<h3>Claude Projectsへの移行とその効果</h3>
-<p>Boris氏は、仕事の95%をClaude Projectsで完結させ、残りの5%はSlackのメンション（Tag）で処理すると述べている。ローカルCLIで複数タブやworktreeを開く運用をやめ、GUIベースのProjectsに統合したことで、エージェントの管理が一元化され、プロジェクト全体の可視性が向上した。これは単なるUIの変化ではなく、エンジニアが扱う抽象レベルが変化したことを示す。</p>
+<h3>rss‑curator の概要と構成</h3>
+<p>rss‑curator は、技術ブログのRSSを取得し、取得した記事本文をLLMに渡して評価するパイプラインで構成される。評価結果が「読む価値がある」と判定された場合にのみ、Slack の指定チャンネルへ通知する仕組みだ。評価ロジックは、以下のようなポイントに基づくとされている。</p>
+<ul>
+<li>記事が扱う技術トピックが、著者の関心領域（例：OSS、クラウド、AI）と合致しているか</li>
+<li>実装例やベストプラクティスが含まれているか</li>
+<li>情報の新規性や実装のハードルが適切か</li>
+</ul>
+<p>この判定は、LLM が自然言語で記述された要旨やキーワードを解析し、事前に設定したプロンプトに従ってスコア化することで実現される。</p>
 
-<h3>AI支援型CI/CDの実装例</h3>
-<p>MyVisionでEMを務める@_necocoa氏は、CI/CDのフラストレーション解消のためにClaude Projectsを活用し、AIがサブプロジェクトを自動で処理するフローを構築した。具体的には、PRベースでコードを生成・レビューし、動画や差分をGitHubで確認するというプロセスを導入した。その結果、2026年に作成したPRは1,165件、うちMergeが874件、Closeが258件に達し、CI/CD全体の所要時間が約半分に短縮された。</p>
+<h3>実装に必要なリソースと環境</h3>
+<p>LLM の推論だけであれば、比較的軽量なモデルでも実行可能だが、著者は RTX4090（VRAM 24GB）を搭載したマシンで実験を行っている。別記事「RTX4090で日本語LLMはフルスクラッチできるのか」では、Ryzen 9 5950X、64GB RAM、RTX4090 を用いた環境で、LLM の「作成」も試みていることが報告されている。これにより、個人が自前のハードウェアで LLM を動かすハードルが下がり、rss‑curator のようなシステムをローカルで完結させることが可能になるとみられる。</p>
 
-<h3>RTX4090での日本語LLM開発実験</h3>
-<p>RTX4090（VRAM 24GB）を搭載した開発環境（Ryzen 9 5950X / 64GB RAM）で、一般ユーザーでも「それっぽい」LLMを作成できるかを検証した実験が報告されている。目的は、フルスクラッチでのモデル構築ではなく、手の届くリソースでLLMを実装できるかを確認することにあり、性能の最適化よりもアクセス可能性に重点を置いた。</p>
+<h3>運用と拡張性</h3>
+<p>運用面では、従来のローカルCLIからクラウドベースの「Claude Projects」への移行が参考になる。Claude Projects は、CLI で複数タブや worktree を管理する手間を省き、プロジェクト単位でエージェントを統括できるプラットフォームとして紹介されている。rss‑curator でも、評価ロジックや通知設定をプロジェクト単位で管理すれば、スケールアウトやチーム共有が容易になる可能性がある。</p>
 
-<h3>Google Cloudが示す2027年に向けた技術領域</h3>
-<p>Google Cloud Japanの高田氏は、2027年に向けて押さえておきたい4つの技術領域を提示している。AIモデルが基盤になる中で、周辺の仕組みや業務プロセスが重要になるという視点は、Claude ProjectsやAI支援型CI/CDといった実装例と整合し、クラウド上でのエージェント管理や自動化が今後の標準になる可能性を示唆している。</p>
-
-<h3>産業規模で見たAIチップの拡大</h3>
-<p>最新データによれば、NvidiaのAIチップは2023年に世界のEUV容量の1%を占めていたが、2024年には6〜9%へとシェアを拡大している。この成長は、GPUリソースへの需要増大と、クラウド上でのAI処理が加速していることを裏付けており、ローカルGPU（RTX4090）とクラウドGPUのハイブリッド活用が現実味を帯びてきている。</p>
+<h3>実務への適用事例と学習効果</h3>
+<p>ISTQB の AI 試験合格体験記事では、AI 系資格取得が実務スキル向上につながると述べられている。rss‑curator の構築過程で得られる LLM プロンプト設計や評価指標の定義は、同様の資格取得や社内研修に活用できると考えられる。</p>
+<p>また、Qiita の「みんな何かを作っているけど、誰も何も使っていない」記事では、Claude Code やコーディングエージェントと協働して数日でアプリを完成させた事例が紹介されている。rss‑curator も、AI エージェントと連携して開発サイクルを短縮できる実例の一つと位置付けられる。</p>
 
 <h2>影響・展望</h2>
-<p>CLIからProjectsへの移行は、開発者がローカル環境に依存しないワークフローを実現し、チーム全体での作業可視化と迅速なフィードバックを可能にする。AI支援型CI/CDの成功例は、コードレビューやデプロイの自動化が実務レベルで有効であることを示し、今後はさらに多様なサブタスクがAIに委任される可能性がある。RTX4090でのLLM実験は、個人開発者でも一定規模のモデルを構築できる門戸を開き、クラウドリソースと組み合わせたハイブリッド学習環境の構築が期待される。Google Cloudが提唱する技術領域と、AIチップの製造規模拡大は、インフラ供給側のスケールアップを促し、エッジとクラウドの境界が曖昧になることで、開発者は最適なリソース選択が求められるようになるだろう。</p>
+<p>個人レベルで LLM を組み込んだ推薦システムを構築できることは、情報取得の効率化だけでなく、開発者自身の学習プロセスを最適化する効果が期待できる。特に、技術トレンドが高速で変化する現代において、価値ある情報だけを抽出できる仕組みは、時間コストの削減と知識の深耕に直結するとみられる。</p>
+<p>今後は、以下のような展開が予想される。</p>
+<ul>
+<li>クラウド型エージェント管理（Claude Projects など）とローカル推論環境のハイブリッド化</li>
+<li>日本語特化モデルのフルスクラッチ実装が一般化すれば、より高精度な評価が可能になる</li>
+<li>AI 資格取得や社内標準化に伴い、LLM 活用ノウハウが組織的に蓄積される</li>
+</ul>
+<p>これらは、個人開発者だけでなく中小企業やスタートアップにとっても、AI を活用した情報フィルタリングのハードルを下げる要因となる可能性がある。</p>
 
 <h2>まとめ</h2>
-<p>ローカルCLIからClaude Projectsへのシフトは、エンジニアリングの抽象化レベルを上げ、AIとクラウドの統合を加速させている。RTX4090でのLLM開発実験やAI支援型CI/CDの導入事例は、実務での効果を実証し、Google Cloudが示す技術領域とAIチップの市場拡大が相まって、今後数年で開発フロー全体がクラウド中心へと再編される可能性が高い。</p>
+<p>rss‑curator は、LLM を用いた自分専用の推薦システムとして、情報過多の課題を解決する実例である。RTX4090 など比較的手の届くハードウェアと Claude Projects のようなプロジェクト管理ツールを組み合わせることで、個人でも高度な AI 活用が可能になる。今後、AI 資格取得やフルスクラッチ日本語モデルの普及が進めば、より多くの開発者が同様のシステムを構築し、業務効率化と知識深化を実現できると期待される。</p>
 
-<!-- 出典 -->
+<h2>参考資料</h2>
 <ul>
-<li><a href="https://zenn.dev/karamage/articles/0ef44d8437e7b7">さよならローカルCLI、Claude Projectsへようこそ（Zenn）</a></li>
-<li><a href="https://zenn.dev/kiakiraki/articles/4f2592ebe1c6bc">RTX4090で日本語LLMはフルスクラッチできるのか（Zenn）</a></li>
-<li><a href="https://zenn.dev/my_vision/articles/2026-ci-improvement">CI/CD をコツコツ改善したら、半分の時間になった（Zenn）</a></li>
-<li><a href="https://zenn.dev/google_cloud_jp/articles/82a7572741c218">マネージャーからプレイヤーに転生した僕が、2027 年に向けて押さえておきたい Google Cloud の 4 つの技術領域（Zenn）</a></li>
-<li><a href="https://epoch.ai/data-insights/nvidia-euv-capacity-share">Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023（Hacker News）</a></li>
+<li>LLMを使って自分専用の推薦システムを作る（Zenn）</li>
+<li>RTX4090で日本語LLMはフルスクラッチできるのか（Zenn）</li>
+<li>さよならローカルCLI、Claude Projectsへようこそ（Zenn）</li>
+<li>ISTQB の AI 試験はいいぞ。2つの AI 系の試験に合格してみました（Zenn）</li>
+<li>みんな何かを作っているけど、誰も何も使っていない【個人開発】（Qiita）</li>
 </ul>
     </article>
 
     <section class="news-sources">
       <h2>出典</h2>
-      <ul><li><a href="https://zenn.dev/karamage/articles/0ef44d8437e7b7" target="_blank" rel="noopener">さよならローカルCLI、Claude Projectsへようこそ</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/kiakiraki/articles/4f2592ebe1c6bc" target="_blank" rel="noopener">RTX4090で日本語LLMはフルスクラッチできるのか</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/my_vision/articles/2026-ci-improvement" target="_blank" rel="noopener">CI/CD をコツコツ改善したら、半分の時間になった</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/google_cloud_jp/articles/82a7572741c218" target="_blank" rel="noopener">マネージャーからプレイヤーに転生した僕が、2027 年に向けて押さえておきたい Google Cloud の 4 つの技術領域</a><span class="src-name">(Zenn)</span></li><li><a href="https://epoch.ai/data-insights/nvidia-euv-capacity-share" target="_blank" rel="noopener">Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023</a><span class="src-name">(Hacker News)</span></li></ul>
+      <ul><li><a href="https://zenn.dev/catatsuy/articles/ae2dcf867e7404" target="_blank" rel="noopener">LLMを使って自分専用の推薦システムを作る</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/kiakiraki/articles/4f2592ebe1c6bc" target="_blank" rel="noopener">RTX4090で日本語LLMはフルスクラッチできるのか</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/karamage/articles/0ef44d8437e7b7" target="_blank" rel="noopener">さよならローカルCLI、Claude Projectsへようこそ</a><span class="src-name">(Zenn)</span></li><li><a href="https://zenn.dev/bun913/articles/8445f7db219f2f" target="_blank" rel="noopener">ISTQB の AI 試験はいいぞ。2つの AI 系の試験に合格してみました</a><span class="src-name">(Zenn)</span></li><li><a href="https://qiita.com/yangon/items/5dee7bc92749e8f714a1?utm_campaign=popular_items&utm_medium=feed&utm_source=popular_items" target="_blank" rel="noopener">みんな何かを作っているけど、誰も何も使っていない【個人開発】</a><span class="src-name">(Qiita)</span></li></ul>
     </section>
   </main>
 
